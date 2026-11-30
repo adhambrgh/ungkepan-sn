@@ -326,6 +326,13 @@ export async function getMyOrders() {
   return request<any[]>(`/orders.php`, { headers: customerAuthHeaders() })
 }
 
+export async function getOrder(orderCode: string) {
+  const orders = await request<any[]>(`/orders.php?order_code=${encodeURIComponent(orderCode)}`, {
+    headers: customerAuthHeaders(),
+  })
+  return (orders && orders[0]) || null
+}
+
 // ─── Midtrans Snap ───
 
 export async function getOrderSnapToken(order_code: string) {

@@ -25,9 +25,14 @@ class OrderController extends Controller
             }
         }
 
-        $query = Order::with('items')
+        $query = Order::with('items.product')
             ->where('status', '!=', 'pending_payment')
             ->orderByDesc('created_at');
+
+        $orderCode = $request->input('order_code');
+        if ($orderCode) {
+            $query->where('order_code', $orderCode);
+        }
 
         if ($user) {
             $query->where(function ($q) use ($user) {
@@ -155,6 +160,7 @@ class OrderController extends Controller
                     'product_id' => $productId,
                     'product_name' => Sanitize::text($product->name, 200),
                     'product_price' => (int) $product->price,
+                    'image' => $product->image,
                     'quantity' => $quantity,
                 ];
             }

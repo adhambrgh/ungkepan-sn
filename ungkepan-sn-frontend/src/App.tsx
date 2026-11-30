@@ -14,6 +14,7 @@ import Checkout from './pages/Checkout'
 import Profile from './pages/Profile'
 import About from './pages/About'
 import Contact from './pages/Contact'
+import OrderDetail from './pages/OrderDetail'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import ForgotPassword from './pages/ForgotPassword'
@@ -99,6 +100,7 @@ export default function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/orders" element={<Navigate to="/profil" replace />} />
+          <Route path="/orders/:order_code" element={<OrderDetail />} />
           <Route path="/profil" element={<Profile />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />

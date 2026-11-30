@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import { Check, MagnifyingGlass } from '@phosphor-icons/react'
 import { useAuthStore } from '../store/authStore'
 import { useCartStore } from '../store/cartStore'
-import { getMyOrders, confirmOrderReceived, getProducts } from '../api/client'
-import { isAwaitingConfirm } from '../utils/orderStatus'
+import { getMyOrders, confirmOrderReceived, getProducts, resolveImage } from '../api/client'
+import { isAwaitingConfirm, isPickup, getAwaitingConfirmMessage } from '../utils/orderStatus'
 import type { Order, CartItem, Product } from '../types'
 
 const statusConfig: Record<string, { label: string; color: string }> = {
@@ -21,7 +21,7 @@ const statusFilters = [
   { value: 'completed', label: 'Selesai' },
 ]
 
-type DbOrderItem = { product_id: number; product_name: string; product_price: number; quantity: number }
+type DbOrderItem = { product_id: number; product_name: string; product_price: number; image?: string; quantity: number }
 type DbOrder = {
   id: number
   order_code: string
@@ -41,10 +41,10 @@ function buildItem(it: DbOrderItem, productsMap: Map<string, Product>): CartItem
     product: {
       id: String(it.product_id),
       name: it.product_name || p?.name || '',
+      image: it.image ? resolveImage(it.image) : p?.image ?? '',
       category: p?.category ?? '',
       categoryName: p?.categoryName,
       price: Number(it.product_price) || 0,
-      image: p?.image ?? '',
       description: p?.description ?? '',
       weight: p?.weight ?? '',
       stock: p?.stock ?? 0,
@@ -55,6 +55,7 @@ function buildItem(it: DbOrderItem, productsMap: Map<string, Product>): CartItem
 function toOrder(db: DbOrder, productsMap: Map<string, Product>): Order {
   return {
     id: db.order_code,
+    order_code: db.order_code,
     items: (db.items || []).map((it) => buildItem(it, productsMap)),
     total: Number(db.total) || 0,
     customerName: '',
@@ -160,7 +161,6 @@ export default function Orders() {
   }
 
   const awaitingConfirm = orders.filter(isAwaitingConfirm)
-  const awaitingCodes = awaitingConfirm.map((o) => o.id).join(', ')
 
   return (
     <div>
@@ -205,20 +205,20 @@ export default function Orders() {
       )}
 
       {awaitingConfirm.length > 0 && (
-        <div className="mb-6 rounded-2xl border border-brand-200 bg-brand-50 p-4 md:p-5">
-            <div className="flex-1 min-w-0">
-              <p className="font-bold text-zinc-800">
-                Pesanan kamu lagi dikirim 
-              </p>
-              <p className="text-sm text-zinc-600 mt-1 leading-relaxed">
-                Pesanan <strong className="text-zinc-800">{awaitingCodes}</strong> sudah dalam
-                perjalanan menuju kamu. Saat sudah sampai di tangan,{' '}
-                <strong className="text-zinc-800">jangan lupa konfirmasi</strong> dengan tekan
-                tombol hijau <strong className="text-zinc-800">"Pesanan Sudah Diterima"</strong> di
-                kartu pesanan ya, biar pesananmu tercatat sebagai Selesai.
-              </p>
+        <div className="mb-6 space-y-3">
+          {awaitingConfirm.map((order) => (
+            <div key={order.id} className="rounded-2xl border border-brand-200 bg-brand-50 p-4 md:p-5">
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-zinc-800">
+                  {isPickup(order) ? 'Pesanan kamu sudah bisa diambil' : 'Pesanan kamu lagi dikirim'}
+                </p>
+                <p className="text-sm text-zinc-600 mt-1 leading-relaxed">
+                  {getAwaitingConfirmMessage(order)}
+                </p>
+              </div>
             </div>
-          </div>
+          ))}
+        </div>
       )}
 
       {filtered.length === 0 ? (
@@ -325,6 +325,9 @@ export default function Orders() {
                   <p className="font-bold text-brand-600">
                     Rp {order.total.toLocaleString('id-ID')}
                   </p>
+                </div>
+                <div className="flex justify-end mt-3">
+                  <Link to={`/orders/${order.id}`} className="px-4 py-2 text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#d94e0b] rounded-[8px]">Lihat detail</Link>
                 </div>
               </div>
             )

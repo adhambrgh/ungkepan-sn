@@ -28,6 +28,7 @@ export interface CartItem {
 
 export interface Order {
   id: string
+  order_code: string
   items: CartItem[]
   total: number
   customerName: string

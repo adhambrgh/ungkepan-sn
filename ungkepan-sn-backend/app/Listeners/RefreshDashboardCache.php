@@ -3,10 +3,10 @@
 namespace App\Listeners;
 
 use App\Events\DashboardNeedsRefresh;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Queue\InteractsWithQueue;
 
-class RefreshDashboardCache implements ShouldQueue
+class RefreshDashboardCache implements ShouldQueueAfterCommit
 {
     public function handle(DashboardNeedsRefresh $event): void
     {
