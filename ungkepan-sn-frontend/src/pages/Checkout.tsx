@@ -345,7 +345,7 @@ export default function Checkout() {
         label: shippingConfig.label || "Lokal (Ongkir berdasarkan jarak)",
         desc,
         cost: finalCost,
-        disabled: !!tooFar,
+        disabled: !!tooFar || !distance,
       });
     }
 
@@ -1103,13 +1103,29 @@ export default function Checkout() {
               )}
               <div className="flex items-center justify-between">
                 <span className="text-zinc-500">Ongkos Kirim</span>
-                <span
-                  className={`font-semibold ${selectedShippingCost > 0 ? "text-zinc-800" : "text-green-600"}`}
-                >
-                  {selectedShippingCost > 0
-                    ? `Rp ${selectedShippingCost.toLocaleString("id-ID")}`
-                    : "Gratis"}
-                </span>
+                {!selectedShipping ? (
+                  <span className="font-semibold text-zinc-400 text-right">
+                    Pilih metode pengiriman
+                    {(shippingConfig?.free_shipping_min ?? 0) > 0 && (
+                      <span className="block text-xs font-normal text-zinc-400">
+                        (gratis ongkir jika pembelian lebih dari Rp{" "}
+                        {shippingConfig!.free_shipping_min.toLocaleString("id-ID")})
+                      </span>
+                    )}
+                  </span>
+                ) : selectedShipping === "lokal" && !distance ? (
+                  <span className="font-semibold text-zinc-400">
+                    Pilih lokasi di peta
+                  </span>
+                ) : (
+                  <span
+                    className={`font-semibold ${selectedShippingCost > 0 ? "text-zinc-800" : "text-green-600"}`}
+                  >
+                    {selectedShippingCost > 0
+                      ? `Rp ${selectedShippingCost.toLocaleString("id-ID")}`
+                      : "Gratis"}
+                  </span>
+                )}
               </div>
             </div>
 
