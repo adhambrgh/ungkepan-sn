@@ -28,3 +28,6 @@ npm-debug.log*
 # Laravel
 ungkepan-sn-backend/storage/logs/*.log
 ungkepan-sn-backend/bootstrap/cache/*
+
+# TypeScript build cache
+*.tsbuildinfo
