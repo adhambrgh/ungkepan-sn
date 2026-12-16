@@ -462,6 +462,7 @@ export default function Checkout() {
       const recordOrder = () =>
         addOrder({
           id: orderCode,
+           order_code: orderCode, 
           items: [...selectedItems],
           total: selectedTotal,
           customerName: data.name,
